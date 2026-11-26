@@ -1251,7 +1251,7 @@ select:focus-visible {
 }
 
 .service-card__deliverable {
-  white-space: normal;
+  white-space: pre-line;
   overflow-wrap: break-word;
   word-break: break-word;
 }
@@ -1916,4 +1916,10 @@ select:focus-visible {
   .paper-footer {
     break-inside: avoid;
   }
+}
+
+/* Respeta los saltos de línea escritos en los campos de texto */
+.multiline {
+  white-space: pre-line;
+  overflow-wrap: break-word;
 }

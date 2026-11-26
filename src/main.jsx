@@ -72,6 +72,15 @@ const money = (value, currency = "MXN") =>
     maximumFractionDigits: 2,
   }).format(Number(value) || 0);
 
+// Respeta los saltos de línea escritos por el usuario. Si el texto viene
+// todo corrido (sin saltos), separa las secciones numeradas ("2. Estrategia…")
+// en renglones propios para que la cotización sea legible.
+const formatMultiline = (value) => {
+  const text = String(value ?? "").replace(/\r\n?/g, "\n").trim();
+  if (!text || text.includes("\n")) return text;
+  return text.replace(/([.:;)])\s+(\d{1,2}[.)])\s+(?=[A-ZÁÉÍÓÚÑ])/g, "$1\n\n$2 ");
+};
+
 const displayDate = (date) => {
   if (!date) return "—";
   return new Intl.DateTimeFormat("es-MX", {
@@ -717,7 +726,7 @@ function App() {
                   <label className="field field--wide">
                     <span className="field__label">Alcance / descripción</span>
                     <textarea
-                      rows="3"
+                      rows="8"
                       value={selectedItem.description}
                       onChange={(event) =>
                         updateItem(selectedItem.id, "description", event.target.value)
@@ -759,14 +768,16 @@ function App() {
                       updateItem(selectedItem.id, "price", event.target.value)
                     }
                   />
-                  <Field
-                    label="Entregable"
-                    value={selectedItem.deliverable}
-                    onChange={(event) =>
-                      updateItem(selectedItem.id, "deliverable", event.target.value)
-                    }
-                    className="field--wide"
-                  />
+                  <label className="field field--wide">
+                    <span className="field__label">Entregable</span>
+                    <textarea
+                      rows="2"
+                      value={selectedItem.deliverable}
+                      onChange={(event) =>
+                        updateItem(selectedItem.id, "deliverable", event.target.value)
+                      }
+                    />
+                  </label>
                 </div>
               </div>
             )}
@@ -813,7 +824,7 @@ function App() {
               <label className="field field--wide">
                 <span className="field__label">Condiciones de pago</span>
                 <textarea
-                  rows="2"
+                  rows="3"
                   value={quote.paymentTerms}
                   onChange={(event) => updateQuote("paymentTerms", event.target.value)}
                 />
@@ -821,7 +832,7 @@ function App() {
               <label className="field field--wide">
                 <span className="field__label">Notas y exclusiones</span>
                 <textarea
-                  rows="3"
+                  rows="4"
                   value={quote.notes}
                   onChange={(event) => updateQuote("notes", event.target.value)}
                 />
@@ -963,7 +974,7 @@ function App() {
                       <div className="service-card__main">
                         <div>
                           <h3>{item.name || "Servicio sin nombre"}</h3>
-                          <p>{item.description || "Alcance por definir."}</p>
+                          <p className="multiline">{formatMultiline(item.description) || "Alcance por definir."}</p>
                         </div>
                         <strong>{money(item.price * item.quantity, quote.currency)}</strong>
                       </div>
@@ -994,8 +1005,8 @@ function App() {
             <section className="summary-sheet">
               <div className="terms-card">
                 <span>Condiciones comerciales</span>
-                <strong>{quote.paymentTerms || "Condiciones por definir."}</strong>
-                <p>{quote.notes || "Sin notas adicionales."}</p>
+                <strong className="multiline">{quote.paymentTerms || "Condiciones por definir."}</strong>
+                <p className="multiline">{quote.notes || "Sin notas adicionales."}</p>
               </div>
               <div className="totals-card">
                 <div>
